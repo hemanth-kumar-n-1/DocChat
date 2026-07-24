@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════
+   DocChat Design System v3 — Deep Space Purple/Blue theme
+   Matches the reference screenshot exactly
+═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg:           #0d0d1a;
+  --bg2:          #12122a;
+  --bg3:          #1a1a35;
+  --sidebar-bg:   #0a0a18;
+  --card:         rgba(255,255,255,0.04);
+  --card2:        rgba(255,255,255,0.07);
+  --border:       rgba(255,255,255,0.08);
+  --border2:      rgba(255,255,255,0.14);
+  --text:         #e8e8f5;
+  --text2:        #8888b0;
+  --text3:        #555580;
+  --accent:       #7c5cfc;
+  --accent2:      #9b7eff;
+  --accent-glow:  rgba(124,92,252,0.35);
+  --teal:         #14b8a6;
+  --purple:       #7c5cfc;
+  --blue:         #3b82f6;
+  --shadow:       rgba(0,0,0,0.7);
+}
+
+[data-theme="light"] {
+  --bg:         #f4f4fb;
+  --bg2:        #ffffff;
+  --bg3:        #ebebf8;
+  --sidebar-bg: #1a1a35;
+  --card:       rgba(255,255,255,0.85);
+  --card2:      rgba(255,255,255,0.97);
+  --border:     rgba(0,0,0,0.08);
+  --border2:    rgba(0,0,0,0.14);
+  --text:       #1a1a35;
+  --text2:      #555580;
+  --text3:      #9999bb;
+  --shadow:     rgba(0,0,0,0.12);
+}
+
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Starfield bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%,   rgba(124,92,252,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 85% 90%,  rgba(59,130,246,0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 60% 40%,  rgba(20,184,166,0.06) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+[data-theme="light"] body::before { opacity: 0.4; }
+
+#root { position: relative; z-index: 1; height: 100vh; overflow: hidden; }
+
+/* ── Glass ─────────────────────────────────────────────────── */
+.glass {
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+.glass2 {
+  background: var(--card2);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border2);
+}
+
+/* ── Accent button ─────────────────────────────────────────── */
+.btn-accent {
+  background: linear-gradient(135deg, #5b3fd4, #7c5cfc);
+  color: white;
+  transition: all 0.2s;
+  border: none;
+}
+.btn-accent:hover:not(:disabled) {
+  background: linear-gradient(135deg, #6b4fe4, #9b7eff);
+  box-shadow: 0 4px 20px rgba(124,92,252,0.4);
+  transform: translateY(-1px);
+}
+.btn-accent:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Input ─────────────────────────────────────────────────── */
+.inp {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.inp::placeholder { color: var(--text3); }
+.inp:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+[data-theme="light"] .inp { background: #f0f0fa; }
+
+/* ── Sidebar icon btn ──────────────────────────────────────── */
+.sib {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px; width: 56px; padding: 10px 0;
+  border-radius: 12px; cursor: pointer;
+  color: var(--text3); font-size: 10px;
+  transition: all 0.18s; border: 1px solid transparent;
+  position: relative;
+}
+.sib:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.sib.active {
+  color: var(--accent2);
+  background: rgba(124,92,252,0.12);
+  border-color: rgba(124,92,252,0.25);
+}
+
+/* ── Gradient text ─────────────────────────────────────────── */
+.grad { background: linear-gradient(90deg,#7c5cfc,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.grad-text { background: linear-gradient(90deg,#a78bfa,#60a5fa,#34d399); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+/* ── Card hover ────────────────────────────────────────────── */
+.ch { transition: all 0.2s; }
+.ch:hover { transform: translateY(-2px); border-color: rgba(124,92,252,0.3) !important; }
+
+/* ── Progress bar ──────────────────────────────────────────── */
+.pbar { background: linear-gradient(90deg,#7c5cfc,#38bdf8,#14b8a6); background-size:200%; animation: pslide 1.5s linear infinite; }
+@keyframes pslide { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ── Scrollbars ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(124,92,252,0.4); border-radius: 4px; }
+
+/* ── Typing dots ───────────────────────────────────────────── */
+@keyframes bdot { 0%,80%,100%{transform:translateY(0);opacity:.4} 40%{transform:translateY(-6px);opacity:1} }
+.dot-1{animation:bdot 1.2s ease-in-out infinite 0.0s}
+.dot-2{animation:bdot 1.2s ease-in-out infinite 0.2s}
+.dot-3{animation:bdot 1.2s ease-in-out infinite 0.4s}
+
+/* ── Animations ────────────────────────────────────────────── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+.fu { animation: fadeUp 0.25s ease forwards; }
+
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.fi { animation: fadeIn 0.2s ease forwards; }
+
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.fl { animation: float 3s ease-in-out infinite; }
+
+@keyframes shimmer { 0%{background-position:-1000px 0} 100%{background-position:1000px 0} }
+.shimmer {
+  background: linear-gradient(90deg, var(--card) 25%, rgba(255,255,255,0.06) 50%, var(--card) 75%);
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+/* ── Message bubbles ───────────────────────────────────────── */
+.mb-user {
+  background: linear-gradient(135deg, #5b3fd4, #7c5cfc);
+  color: white;
+  border-radius: 18px 18px 4px 18px;
+}
+.mb-ai {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px 18px 18px 4px;
+  color: var(--text);
+}
+[data-theme="light"] .mb-ai { background: rgba(255,255,255,0.9); }
+
+/* ── Chat input ────────────────────────────────────────────── */
+.cinput {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  resize: none; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.cinput::placeholder { color: var(--text3); }
+.cinput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+/* ── Sidebar scroll ────────────────────────────────────────── */
+.ss::-webkit-scrollbar { width: 2px; }
+.ss::-webkit-scrollbar-thumb { background: rgba(124,92,252,0.2); border-radius: 2px; }
+
+/* ── Tab underline ─────────────────────────────────────────── */
+.tab-line { border-bottom: 2px solid var(--accent); color: var(--accent); }
+
+/* ── Feature icon bg ───────────────────────────────────────── */
+.fi-purple { background: rgba(124,92,252,0.15); color: #a78bfa; border: 1px solid rgba(124,92,252,0.2); }
+.fi-blue   { background: rgba(59,130,246,0.15);  color: #60a5fa; border: 1px solid rgba(59,130,246,0.2);  }
+.fi-green  { background: rgba(20,184,166,0.15);  color: #2dd4bf; border: 1px solid rgba(20,184,166,0.2);  }
+.fi-orange { background: rgba(249,115,22,0.15);  color: #fb923c; border: 1px solid rgba(249,115,22,0.2);  }
+
+/* ── Prose ─────────────────────────────────────────────────── */
+.prose-ai p    { margin-bottom:.5rem; line-height:1.7; color:var(--text); }
+.prose-ai code { background:rgba(124,92,252,.1); color:#a78bfa; padding:2px 6px; border-radius:4px; font-size:.85em; }
+.prose-ai pre  { background:rgba(0,0,0,.4); border:1px solid var(--border); border-radius:10px; padding:12px; overflow-x:auto; }
+.prose-ai a    { color:var(--accent2); text-decoration:underline; }
+.prose-ai blockquote { border-left:3px solid var(--accent); padding-left:12px; color:var(--text2); font-style:italic; }
+[data-theme="light"] .prose-ai pre { background:#f1f0fa; }
+
+/* ── Voice assistant ────────────────────────────────────────────────────── */
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0   rgba(124,92,252,0.5); }
+  70%  { box-shadow: 0 0 0 10px rgba(124,92,252,0); }
+  100% { box-shadow: 0 0 0 0   rgba(124,92,252,0); }
+}
+@keyframes pulse-ring-red {
+  0%   { box-shadow: 0 0 0 0   rgba(239,68,68,0.5); }
+  70%  { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+  100% { box-shadow: 0 0 0 0   rgba(239,68,68,0); }
+}

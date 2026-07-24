@@ -1,0 +1,77 @@
+[
+  {
+    "question": "What is Retrieval-Augmented Generation (RAG)?",
+    "expected_answer": "RAG is a technique that combines information retrieval with language model generation. It retrieves relevant documents and uses them as context for generating answers.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What are the main components of a RAG pipeline?",
+    "expected_answer": "The main components are a document store, an embedding model, a vector database, a retrieval module, and a language model for generation.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is the purpose of chunking documents in RAG?",
+    "expected_answer": "Chunking splits long documents into smaller pieces so each chunk can be individually embedded and retrieved. This allows the system to find the most relevant passages rather than entire documents.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is a vector embedding?",
+    "expected_answer": "A vector embedding is a numerical representation of text as a fixed-size array of floating point numbers, where semantically similar texts have embeddings that are close together in vector space.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is BM25 and how does it differ from vector search?",
+    "expected_answer": "BM25 is a keyword-based ranking algorithm that scores documents based on term frequency and inverse document frequency. Unlike vector search, it does not use semantic embeddings and instead relies on exact or near-exact keyword matches.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "Why is hybrid retrieval better than using only vector search?",
+    "expected_answer": "Hybrid retrieval combines dense vector search and sparse keyword search (BM25). Vector search captures semantic similarity while BM25 captures exact keyword matches. Combining both improves recall over either method alone.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is a cross-encoder reranker and why is it used?",
+    "expected_answer": "A cross-encoder processes the query and each candidate document together, allowing it to model their interaction directly. This produces more accurate relevance scores than bi-encoders, which encode query and document independently.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is hallucination in the context of large language models?",
+    "expected_answer": "Hallucination refers to an LLM generating information that appears plausible but is factually incorrect or not grounded in the provided context or training data.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "How does RAG help reduce hallucination?",
+    "expected_answer": "RAG reduces hallucination by providing the language model with retrieved, factual context from real documents. The model is instructed to answer only based on this context, reducing the chance of fabricating information.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is cosine similarity used for in RAG systems?",
+    "expected_answer": "Cosine similarity measures the angle between two embedding vectors. In RAG, it is used to find the most semantically similar document chunks to a query by comparing their vector representations.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is Hit Rate@5 as an evaluation metric?",
+    "expected_answer": "Hit Rate@5 measures whether the correct source document appears in the top 5 retrieved chunks for a given question. It evaluates the quality of the retrieval component of a RAG pipeline.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What does answer faithfulness measure in RAG evaluation?",
+    "expected_answer": "Answer faithfulness measures whether every claim in the generated answer is supported by the retrieved context. A faithful answer contains no unsupported or fabricated claims.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is the role of a system prompt in LLM-based applications?",
+    "expected_answer": "A system prompt provides instructions and context to the language model before the user message. In RAG applications, it is used to instruct the model to answer only from provided context and to cite sources.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is sentence-transformers and what model does DocChat use by default?",
+    "expected_answer": "Sentence-transformers is a Python library for computing dense vector embeddings using transformer models. DocChat uses the all-MiniLM-L6-v2 model by default, which produces 384-dimensional embeddings.",
+    "expected_source_document": "ai_overview.txt"
+  },
+  {
+    "question": "What is ChromaDB and why is it used in DocChat?",
+    "expected_answer": "ChromaDB is an open-source vector database that supports persistent local storage. DocChat uses it to store document chunk embeddings and perform fast approximate nearest neighbor search.",
+    "expected_source_document": "ai_overview.txt"
+  }
+]

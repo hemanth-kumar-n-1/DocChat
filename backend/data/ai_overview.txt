@@ -1,0 +1,107 @@
+AI and RAG Systems: A Comprehensive Overview
+=============================================
+
+1. Introduction to Retrieval-Augmented Generation (RAG)
+---------------------------------------------------------
+Retrieval-Augmented Generation (RAG) is a technique that combines information retrieval with language model generation. Instead of relying solely on a model's parametric memory (knowledge baked in during training), RAG retrieves relevant documents from an external knowledge base and uses them as context for generating answers. This approach significantly improves factual accuracy, reduces hallucination, and allows the system to be updated with new information without retraining the language model.
+
+A RAG pipeline consists of two major phases: an offline indexing phase and an online query phase. During indexing, documents are parsed, split into chunks, converted to vector embeddings, and stored in a vector database. During querying, the user's question is embedded, the most relevant chunks are retrieved, and a language model generates an answer grounded in those chunks.
+
+2. Main Components of a RAG Pipeline
+--------------------------------------
+The main components of a RAG pipeline are:
+- Document Store: A collection of source documents (PDFs, text files, DOCX files, etc.)
+- Document Parser: Extracts raw text from various file formats
+- Text Chunker: Splits long documents into smaller, overlapping pieces
+- Embedding Model: Converts text chunks and queries into dense vector representations
+- Vector Database: Stores embeddings and supports fast approximate nearest-neighbor search
+- Retrieval Module: Finds the most relevant chunks for a given query
+- Language Model: Generates a natural-language answer grounded in the retrieved chunks
+
+3. Document Chunking
+---------------------
+Chunking splits long documents into smaller pieces so each chunk can be individually embedded and retrieved. This is necessary because embedding models have a maximum input length (typically 512 tokens), and retrieving an entire document as a single unit is too coarse — the model might retrieve a 50-page PDF when only one paragraph contains the answer.
+
+Effective chunking strategies include fixed-size chunking (splitting at a fixed number of tokens), recursive character splitting (attempting to split at paragraph, then sentence, then word boundaries), and semantic chunking (splitting at topic boundaries). Chunk overlap — including the tail of one chunk at the beginning of the next — prevents evidence from being split across boundaries.
+
+4. Vector Embeddings
+---------------------
+A vector embedding is a numerical representation of text as a fixed-size array of floating point numbers, where semantically similar texts have embeddings that are close together in vector space. For example, "the capital of France" and "Paris is France's capital" would have very similar embeddings, even though they use different words.
+
+Embeddings are produced by encoder models such as BERT, or more specialized models like all-MiniLM-L6-v2 from the sentence-transformers library. The all-MiniLM-L6-v2 model produces 384-dimensional embeddings and is efficient enough to run on CPU, making it a popular free default for local RAG deployments.
+
+OpenAI's text-embedding-3-small model produces 1536-dimensional embeddings and typically achieves higher retrieval quality at the cost of API charges.
+
+5. BM25 Keyword Search
+-----------------------
+BM25 (Best Match 25) is a keyword-based ranking algorithm that scores documents based on term frequency and inverse document frequency. Unlike vector search, it does not use semantic embeddings and instead relies on exact or near-exact keyword matches. BM25 is part of the TF-IDF family of algorithms and has been a foundation of search engines for decades.
+
+BM25 has several strengths: it handles rare technical terms, product codes, names, and abbreviations better than vector search. It also requires no model inference at search time — scoring is a pure mathematical operation on inverted index counts.
+
+6. Hybrid Retrieval
+--------------------
+Hybrid retrieval combines dense vector search and sparse keyword search (BM25) to improve recall over either method alone. Vector search captures semantic similarity — it finds documents that mean the same thing even when worded differently. BM25 captures exact keyword matches — it finds documents containing specific terms that might not have a close semantic neighbor.
+
+For example, if a user asks "What does RFC 7519 specify?", a vector-only search might miss the exact document about JWT (JSON Web Tokens) if the embedding for "RFC 7519" is not close to embeddings of the answer. BM25 would directly match the string "RFC 7519" in any document containing it.
+
+Hybrid retrieval typically normalizes both scores to a [0,1] range and computes a weighted sum. Equal weighting (0.5 dense + 0.5 sparse) is a common starting point.
+
+7. Cross-Encoder Reranking
+---------------------------
+A cross-encoder is a transformer model that takes a (query, document) pair as a single input and outputs a relevance score. Unlike bi-encoders — which encode query and document independently and compare their vectors — the cross-encoder sees both texts together and can model their interaction directly. This produces more accurate relevance scores than bi-encoders at the cost of more computation.
+
+The standard practice is to use a bi-encoder (fast) for initial retrieval over the entire corpus, then apply the cross-encoder (slow but accurate) only to the top K candidates. For example, retrieve the top 15 candidates with hybrid search, then rerank them with a cross-encoder and take the top 5.
+
+The cross-encoder/ms-marco-MiniLM-L-6-v2 model is trained on the MS MARCO passage ranking dataset, which contains 8.8 million passages and 500,000 queries. It is well-suited for question-to-passage relevance scoring and runs in approximately 200–400ms on CPU for 15 candidates.
+
+8. Hallucination in Language Models
+-------------------------------------
+Hallucination refers to an LLM generating information that appears plausible but is factually incorrect or not grounded in the provided context or training data. Large language models are trained to produce fluent, coherent text — they can construct convincing-sounding sentences about facts that do not exist.
+
+Hallucination is a fundamental challenge with autoregressive language models. A model that knows the general structure of a scientific paper might confidently generate a fake citation. A model asked about a specific company's revenue might produce a plausible-sounding but incorrect figure.
+
+9. How RAG Reduces Hallucination
+----------------------------------
+RAG reduces hallucination by providing the language model with retrieved, factual context from real documents. The model is instructed to answer only based on this context, reducing the chance of fabricating information. If the retrieved context does not contain the answer, the model is instructed to say "I don't know" rather than guess.
+
+This works best when the system prompt is strict and explicit. A prompt like "Answer ONLY using the information in the context below. If the answer is not in the context, say you don't have enough information" measurably reduces hallucination compared to an open-ended prompt.
+
+10. Cosine Similarity
+----------------------
+Cosine similarity measures the angle between two embedding vectors in high-dimensional space. In RAG, it is used to find the most semantically similar document chunks to a query by comparing their vector representations.
+
+The cosine similarity between two vectors A and B is calculated as: cos(θ) = (A·B) / (|A| × |B|), where A·B is the dot product and |A|, |B| are the vector magnitudes. The result ranges from -1 (completely opposite) to +1 (identical). For normalized vectors, cosine similarity equals the dot product.
+
+Most vector databases, including ChromaDB, use cosine distance (1 - cosine similarity) internally and convert to similarity scores when returning results.
+
+11. Evaluation Metrics for RAG
+--------------------------------
+Evaluating a RAG system requires measuring both retrieval quality and generation quality separately, because a failure can occur at either stage.
+
+Hit Rate@5 measures whether the correct source document appears in the top 5 retrieved chunks for a given question. It evaluates the quality of the retrieval component. A low Hit Rate@5 means the retrieval is failing — the LLM will never give a correct answer if the right context is not retrieved.
+
+Answer faithfulness measures whether every claim in the generated answer is supported by the retrieved context. A faithful answer contains no unsupported or fabricated claims. This is typically evaluated using an LLM as a judge, as semantic understanding is required.
+
+Answer relevancy measures whether the generated answer actually addresses the question asked. An answer can be faithful (every claim supported by context) but still irrelevant (answers the wrong question).
+
+12. LLM-as-Judge Evaluation
+-----------------------------
+Using an LLM as a judge for evaluation involves prompting the model to score or compare responses according to a rubric. This approach scales better than human annotation and captures semantic nuance that string-matching metrics like ROUGE or BLEU cannot.
+
+The judge is given the question, the retrieved context, and the generated answer, and asked to score faithfulness and relevancy on a 1-5 scale with a brief reasoning. Structured output (JSON) is requested to make the scores machine-parseable.
+
+13. System Prompts in LLM Applications
+----------------------------------------
+A system prompt provides instructions and context to the language model before the user message. In RAG applications, it is used to instruct the model to answer only from provided context, to cite sources, and to acknowledge when it does not have enough information. The system prompt is a critical component of hallucination prevention — it sets the behavioral constraints that the model is expected to follow.
+
+14. Sentence-Transformers and all-MiniLM-L6-v2
+------------------------------------------------
+Sentence-transformers is a Python library for computing dense vector embeddings using transformer models. It provides a simple API for encoding sentences and paragraphs into fixed-size vectors optimized for semantic similarity tasks.
+
+DocChat uses the all-MiniLM-L6-v2 model by default, which produces 384-dimensional embeddings. This model is a distilled version of MiniLM trained with knowledge distillation from a larger model. It achieves strong performance on semantic textual similarity benchmarks while being efficient enough to run on CPU.
+
+15. ChromaDB
+-------------
+ChromaDB is an open-source vector database that supports persistent local storage. DocChat uses it to store document chunk embeddings and perform fast approximate nearest neighbor search. ChromaDB stores embeddings on disk using a combination of SQLite (for metadata) and HNSW (Hierarchical Navigable Small World) graphs (for vector search). This makes it suitable for local development without any cloud services.
+
+HNSW is a graph-based approximate nearest-neighbor algorithm that achieves sub-linear query time by navigating a hierarchical graph structure from coarse to fine layers. ChromaDB's HNSW implementation supports cosine and L2 distance metrics.
